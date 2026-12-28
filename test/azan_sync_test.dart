@@ -6,9 +6,7 @@ import 'package:waqt/core/storage/prefs.dart';
 import 'package:waqt/features/azan/providers/azan_sync_provider.dart';
 
 void main() {
-  testWidgets('sends a year of future Azans to native, in order', (
-    tester,
-  ) async {
+  testWidgets('sends a year of Azans to native, in order', (tester) async {
     List<Object?>? slots;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('com.fahadapps.waqt/azan'),
@@ -35,8 +33,9 @@ void main() {
     expect(names[names.indexOf('Ramadan') - 1], 'Maghrib');
     expect(names, isNot(contains('Sehri')));
     names.remove('Ramadan');
-    expect(names.length, inInclusiveRange(364 * 5, 365 * 5));
-    expect(millis.first, greaterThan(DateTime.now().millisecondsSinceEpoch));
+    expect(names.length, 365 * 5);
+    // Today is whole, for the widget.
+    expect(names.first, 'Fajr');
     expect(millis, orderedEquals([...millis]..sort()));
   });
 }

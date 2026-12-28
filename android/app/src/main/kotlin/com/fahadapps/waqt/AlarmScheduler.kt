@@ -48,6 +48,7 @@ object AlarmScheduler {
         if (slots.none { it.name == SEHRI }) cancel(context, SNOOZE_REQUEST_CODE)
         save(context, slots)
         arm(context, slots)
+        PrayerWidget.update(context)
     }
 
     fun scheduleTestAlarm(context: Context, seconds: Int) =
@@ -77,6 +78,7 @@ object AlarmScheduler {
     fun rescheduleFromStorage(context: Context) {
         cancelAll(context)
         arm(context, load(context))
+        PrayerWidget.update(context)
     }
 
     private fun arm(context: Context, slots: List<AzanSlot>) {
@@ -128,6 +130,7 @@ object AlarmScheduler {
         cancel(context, SNOOZE_REQUEST_CODE)
         ReminderScheduler.cancelAll(context)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
+        PrayerWidget.update(context)
     }
 
     private fun pendingFor(context: Context, requestCode: Int, slot: AzanSlot): PendingIntent {
@@ -153,7 +156,7 @@ object AlarmScheduler {
             .edit().putString(KEY_SLOTS, array.toString()).apply()
     }
 
-    private fun load(context: Context): List<AzanSlot> {
+    fun load(context: Context): List<AzanSlot> {
         val raw = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
             .getString(KEY_SLOTS, null) ?: return emptyList()
         val array = JSONArray(raw)

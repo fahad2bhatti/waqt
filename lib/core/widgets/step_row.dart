@@ -11,6 +11,7 @@ class StepRow extends StatelessWidget {
     required this.changed,
     required this.onMinus,
     required this.onPlus,
+    this.onTap,
   });
 
   final String label;
@@ -20,10 +21,12 @@ class StepRow extends StatelessWidget {
   final bool changed;
   final VoidCallback onMinus;
   final VoidCallback onPlus;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => AppRow(
     label: label,
+    onTap: onTap,
     trailing: Row(
       spacing: 12,
       children: [
@@ -60,7 +63,7 @@ class _StepButton extends StatelessWidget {
       style: IconButton.styleFrom(
         backgroundColor: AppColors.line,
         foregroundColor: AppColors.textPrimary,
-        fixedSize: const Size(32, 32),
+        fixedSize: const Size(40, 40),
         padding: EdgeInsets.zero,
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
       ),

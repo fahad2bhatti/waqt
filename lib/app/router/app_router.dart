@@ -14,6 +14,7 @@ import 'package:waqt/features/prayer_mode/presentation/screens/overlay_preview_s
 import 'package:waqt/features/prayer_mode/presentation/screens/prayer_mode_screen.dart';
 import 'package:waqt/features/prayer_times/presentation/screens/city_search_screen.dart';
 import 'package:waqt/features/prayer_times/presentation/screens/times_screen.dart';
+import 'package:waqt/features/qaza/presentation/screens/qaza_screen.dart';
 import 'package:waqt/features/qibla/presentation/screens/qibla_screen.dart';
 import 'package:waqt/features/ramadan/presentation/screens/calendar_screen.dart';
 import 'package:waqt/features/ramadan/presentation/screens/ramadan_settings_screen.dart';
@@ -73,6 +74,7 @@ final appRouter = GoRouter(
       builder: (_, _) => const CountrySelectionScreen(),
     ),
     GoRoute(path: '/about', builder: (_, _) => const AboutScreen()),
+    GoRoute(path: '/qaza', builder: (_, _) => const QazaScreen()),
     GoRoute(path: '/prayer-log', builder: (_, _) => const PrayerLogScreen()),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => AppShell(navigationShell: shell),

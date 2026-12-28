@@ -11,6 +11,7 @@ abstract final class PrefKeys {
   static const language = 'language';
   static const blockedApps = 'blocked_apps';
   static const prayerLog = 'prayer_log';
+  static const qaza = 'qaza';
   static const calcMethod = 'calc_method';
   static const asr = 'asr';
   static const sehriOn = 'sehri_on';

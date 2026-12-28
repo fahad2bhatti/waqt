@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:waqt/app/theme/app_colors.dart';
 import 'package:waqt/app/theme/app_text.dart';
@@ -90,6 +91,19 @@ class AboutScreen extends ConsumerWidget {
                   valueColor: AppColors.gold,
                   onTap: () => _report(context, ref, t),
                 ),
+              AppRow(label: t('terms'), onTap: () => context.push('/terms')),
+              AppRow(
+                label: t('privacy'),
+                onTap: () => context.push('/privacy'),
+              ),
+              AppRow(
+                label: t('licenses'),
+                onTap: () => showLicensePage(
+                  context: context,
+                  applicationName: 'Waqt',
+                  applicationVersion: _appVersion,
+                ),
+              ),
             ],
           ),
         ],

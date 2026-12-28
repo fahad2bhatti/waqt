@@ -23,38 +23,35 @@ final azanSyncProvider = Provider<void>((ref) {
   ref.watch(adjustmentsProvider);
   final fasts = ref.watch(ramadanSettingsProvider);
 
-  final now = DateTime.now();
+  // Whole days: native skips the past, and the widget shows today's times.
   final slots = <PrayerSlot>[];
   for (var i = 0; i < _daysAhead; i++) {
     final day = DateTime(today.year, today.month, today.day + i);
     final times = ref.watch(prayerTimesProvider(day));
     final fasting = toHijri(day, adjust: fasts.hijriAdjust).month == ramadan;
-    slots.addAll(
-      [
-        if (fasting && fasts.sehriOn)
-          (
-            name: 'Sehri',
-            time: times.fajr.toLocal().subtract(
-              Duration(minutes: fasts.sehriMinutes),
-            ),
+    slots.addAll([
+      if (fasting && fasts.sehriOn)
+        (
+          name: 'Sehri',
+          time: times.fajr.toLocal().subtract(
+            Duration(minutes: fasts.sehriMinutes),
           ),
-        ...prayerSlots(times),
-        // After sunset on the eve, asks to turn on the fasting alarms.
-        if (!fasts.sehriOn &&
-            daysToRamadan(day, adjust: fasts.hijriAdjust) == 1)
-          (
-            name: 'Ramadan',
-            time: times.maghrib.toLocal().add(const Duration(minutes: 30)),
+        ),
+      ...prayerSlots(times),
+      // After sunset on the eve, asks to turn on the fasting alarms.
+      if (!fasts.sehriOn && daysToRamadan(day, adjust: fasts.hijriAdjust) == 1)
+        (
+          name: 'Ramadan',
+          time: times.maghrib.toLocal().add(const Duration(minutes: 30)),
+        ),
+      if (fasting && fasts.iftarOn)
+        (
+          name: 'Iftar',
+          time: times.maghrib.toLocal().subtract(
+            Duration(minutes: fasts.iftarMinutes),
           ),
-        if (fasting && fasts.iftarOn)
-          (
-            name: 'Iftar',
-            time: times.maghrib.toLocal().subtract(
-              Duration(minutes: fasts.iftarMinutes),
-            ),
-          ),
-      ].where((slot) => slot.time.isAfter(now)),
-    );
+        ),
+    ]);
   }
 
   slots.sort((a, b) => a.time.compareTo(b.time));

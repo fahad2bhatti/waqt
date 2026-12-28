@@ -209,6 +209,8 @@ class MainActivity : FlutterActivity() {
                     result.success(null)
                 }
 
+                "pinWidget" -> result.success(PrayerWidget.requestPin(this))
+
                 "azanState" -> result.success(AzanService.snapshot())
 
                 "consumeAzanLaunch" -> {

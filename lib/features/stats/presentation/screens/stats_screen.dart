@@ -6,6 +6,7 @@ import 'package:waqt/app/theme/app_text.dart';
 import 'package:waqt/core/widgets/app_page.dart';
 import 'package:waqt/core/utils/translations.dart';
 import 'package:waqt/core/widgets/app_row.dart';
+import 'package:waqt/features/qaza/providers/qaza_provider.dart';
 import 'package:waqt/features/stats/presentation/widgets/week_card.dart';
 import 'package:waqt/features/stats/providers/stats_provider.dart';
 import 'package:waqt/features/tracking/providers/streak_provider.dart';
@@ -38,6 +39,12 @@ class StatsScreen extends ConsumerWidget {
           value: '$streak ${t('streak_day')}',
           valueColor: AppColors.gold,
           onTap: () => context.push('/prayer-log'),
+        ),
+        AppRow(
+          label: t('qaza'),
+          value: '${ref.watch(qazaTotalProvider)}',
+          valueColor: AppColors.gold,
+          onTap: () => context.push('/qaza'),
         ),
       ],
     );

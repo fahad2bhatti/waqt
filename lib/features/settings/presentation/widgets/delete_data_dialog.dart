@@ -7,6 +7,7 @@ import 'package:waqt/core/storage/prefs.dart';
 import 'package:waqt/core/utils/translations.dart';
 import 'package:waqt/features/prayer_mode/providers/blocked_apps_provider.dart';
 import 'package:waqt/features/prayer_times/providers/city_provider.dart';
+import 'package:waqt/features/qaza/providers/qaza_provider.dart';
 import 'package:waqt/features/ramadan/providers/ramadan_settings_provider.dart';
 import 'package:waqt/features/settings/providers/adjustments_provider.dart';
 import 'package:waqt/features/settings/providers/calculation_provider.dart';
@@ -49,6 +50,7 @@ Future<void> deleteAllData(WidgetRef ref) async {
     ..invalidate(ramadanSettingsProvider)
     ..invalidate(languageProvider)
     ..invalidate(blockedAppsProvider)
+    ..invalidate(qazaProvider)
     ..invalidate(prayerLogProvider);
 }
 

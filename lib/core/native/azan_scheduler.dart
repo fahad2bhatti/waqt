@@ -83,7 +83,9 @@ class AzanScheduler {
       try {
         await _initIos();
         await _ios.cancelAll();
-        final sorted = [...slots]..sort((a, b) => a.time.compareTo(b.time));
+        final now = DateTime.now();
+        final sorted = [...slots.where((slot) => slot.time.isAfter(now))]
+          ..sort((a, b) => a.time.compareTo(b.time));
         var id = 0;
         for (final slot in sorted.take(_iosMaxPending)) {
           await _iosZoned(
@@ -153,6 +155,19 @@ class AzanScheduler {
   /// reminding for them (for example after a tick on Home).
   Future<void> syncPrayed(List<String> keys) =>
       _call('syncPrayed', {'keys': keys});
+
+  /// Shows Android's "add widget" prompt. False when the launcher has none.
+  Future<bool> pinWidget() async {
+    if (!_supported) return false;
+    try {
+      return await _channel.invokeMethod<bool>('pinWidget') ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException catch (error) {
+      debugPrint('AzanScheduler.pinWidget failed: ${error.message}');
+      return false;
+    }
+  }
 
   Future<void> requestNotificationPermission() async {
     if (isIos) {
