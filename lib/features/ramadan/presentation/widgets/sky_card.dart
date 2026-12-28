@@ -19,8 +19,7 @@ class SkyCard extends StatelessWidget {
     required this.countLabel,
     required this.minutes,
     required this.line,
-    required this.start,
-    required this.end,
+    required this.ends,
   });
 
   /// 0 at Fajr, 1 at Maghrib; outside that range it is night.
@@ -29,8 +28,9 @@ class SkyCard extends StatelessWidget {
   final String countLabel;
   final int minutes;
   final String line;
-  final (String, String) start;
-  final (String, String) end;
+
+  /// Label and time under each end of the arc, or empty.
+  final List<(String, String)> ends;
 
   @override
   Widget build(BuildContext context) {
@@ -95,17 +95,22 @@ class SkyCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  spacing: 12,
-                  children: [
-                    Flexible(child: _End(start, CrossAxisAlignment.start)),
-                    Flexible(child: _End(end, CrossAxisAlignment.end)),
-                  ],
+              if (ends.isEmpty)
+                const SizedBox(height: 16)
+              else
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 18),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    spacing: 12,
+                    children: [
+                      Flexible(
+                        child: _End(ends.first, CrossAxisAlignment.start),
+                      ),
+                      Flexible(child: _End(ends.last, CrossAxisAlignment.end)),
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
         ),

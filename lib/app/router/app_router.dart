@@ -13,7 +13,6 @@ import 'package:waqt/features/prayer_mode/presentation/screens/app_picker_screen
 import 'package:waqt/features/prayer_mode/presentation/screens/overlay_preview_screen.dart';
 import 'package:waqt/features/prayer_mode/presentation/screens/prayer_mode_screen.dart';
 import 'package:waqt/features/prayer_times/presentation/screens/city_search_screen.dart';
-import 'package:waqt/features/prayer_times/presentation/screens/times_screen.dart';
 import 'package:waqt/features/qaza/presentation/screens/qaza_screen.dart';
 import 'package:waqt/features/qibla/presentation/screens/qibla_screen.dart';
 import 'package:waqt/features/ramadan/presentation/screens/calendar_screen.dart';
@@ -82,11 +81,6 @@ final appRouter = GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(path: '/home', builder: (_, _) => const HomeScreen()),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(path: '/times', builder: (_, _) => const TimesScreen()),
           ],
         ),
         StatefulShellBranch(

@@ -181,7 +181,6 @@ class TranslationService {
     'Asr': {'en': 'Asr', 'ur': 'عصر'},
     'Maghrib': {'en': 'Maghrib', 'ur': 'مغرب'},
     'Isha': {'en': 'Isha', 'ur': 'عشاء'},
-    'nav_times': {'en': 'Times', 'ur': 'اوقات'},
     'nav_calendar': {'en': 'Calendar', 'ur': 'کیلنڈر'},
     'ramadan': {'en': 'Ramadan', 'ur': 'رمضان'},
     'ramadan_alarms': {
@@ -192,8 +191,6 @@ class TranslationService {
     'sehri_ends': {'en': 'Sehri ends', 'ur': 'سحری ختم'},
     'iftar': {'en': 'Iftar', 'ur': 'افطار'},
     'time_until': {'en': '{name} in', 'ur': '{name} میں باقی'},
-    'fast_length': {'en': 'Fast length', 'ur': 'روزے کی لمبائی'},
-    'fajr_to_maghrib': {'en': 'Fajr to Maghrib', 'ur': 'فجر سے مغرب'},
     'sehri_alarm': {'en': 'Sehri alarm', 'ur': 'سحری الارم'},
     'sehri_alarm_desc': {
       'en': '{m} min before Sehri ends',
@@ -219,6 +216,7 @@ class TranslationService {
       'ur':
           'چاند سے تاریخ ایک دن بدل سکتی ہے۔ اسے اپنے علاقے کی رویت کے مطابق رکھیں۔',
     },
+    'today': {'en': 'Today', 'ur': 'آج'},
     'previous_month': {'en': 'Previous month', 'ur': 'پچھلا مہینہ'},
     'next_month': {'en': 'Next month', 'ur': 'اگلا مہینہ'},
     'Sehri': {'en': 'Sehri', 'ur': 'سحری'},
@@ -248,11 +246,6 @@ class TranslationService {
     'starts_in_hm': {
       'en': 'Starts in {h} h {m} min',
       'ur': '{h} گھنٹے {m} منٹ میں شروع',
-    },
-    'prayer_times': {'en': 'Prayer times', 'ur': 'نماز کے اوقات'},
-    'times_caption': {
-      'en': '{method} method, {asr} Asr',
-      'ur': '{method} طریقہ، {asr} عصر',
     },
     'section_prayer_times': {'en': 'PRAYER TIMES', 'ur': 'نماز کے اوقات'},
     'location': {'en': 'Location', 'ur': 'مقام'},
@@ -391,9 +384,14 @@ class TranslationService {
       'ur': 'موجودہ مقام استعمال کریں',
     },
     'results': {'en': 'RESULTS', 'ur': 'نتائج'},
+    'prayed': {'en': 'prayed', 'ur': 'ادا'},
     'your_week': {'en': 'Your week', 'ur': 'آپ کا ہفتہ'},
-    'prayer_consistency': {'en': 'Prayer consistency', 'ur': 'نماز کی پابندی'},
-    'per_prayer': {'en': 'PER PRAYER', 'ur': 'ہر نماز'},
+    'sunrise': {'en': 'Sunrise', 'ur': 'طلوع'},
+    'weekday_letters': {'en': 'M T W T F S S', 'ur': 'پ م ب ج ج ہ ا'},
+    'log_hint': {
+      'en': 'Tap a day to mark a prayer you missed ticking.',
+      'ur': 'کوئی نماز نشان لگانا رہ گئی ہو تو اس دن پر دبائیں۔',
+    },
     'legend_all': {'en': 'All 5', 'ur': 'پانچوں'},
     'legend_some': {'en': 'Some', 'ur': 'کچھ'},
     'legend_missed': {'en': 'Missed', 'ur': 'رہ گئیں'},
@@ -481,3 +479,7 @@ final translationProvider = Provider<String Function(String)>((ref) {
   final language = ref.watch(languageProvider);
   return (key) => TranslationService.translate(key, language);
 });
+
+/// Monday to Sunday.
+List<String> weekdayLetters(String Function(String) t) =>
+    t('weekday_letters').split(' ');

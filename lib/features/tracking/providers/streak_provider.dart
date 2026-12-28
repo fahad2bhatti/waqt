@@ -7,6 +7,14 @@ const dailyPrayers = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
 int prayersLoggedOn(Set<String> log, DateTime day) =>
     dailyPrayers.where((prayer) => log.contains(logKey(day, prayer))).length;
 
+/// The day of the earliest tick; nothing before it counts as missed.
+DateTime? firstLoggedDay(Set<String> log) {
+  if (log.isEmpty) return null;
+  // Keys start with the date as 2026-10-03, so they sort by day.
+  final first = log.reduce((a, b) => a.compareTo(b) < 0 ? a : b);
+  return DateTime.parse(first.substring(0, 10));
+}
+
 /// Consecutive days with all 5 prayers logged, ending today. If today is not
 /// complete yet, the streak is counted from yesterday so it does not reset
 /// until the day is actually over.

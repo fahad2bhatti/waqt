@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:adhan_dart/adhan_dart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:waqt/core/utils/time_format.dart';
-import 'package:waqt/core/utils/translations.dart';
 import 'package:waqt/features/prayer_times/data/prayer_calculator.dart';
 import 'package:waqt/features/prayer_times/providers/city_provider.dart';
 import 'package:waqt/features/settings/providers/adjustments_provider.dart';
@@ -53,23 +51,6 @@ final nextPrayerProvider = Provider<PrayerSlot>((ref) {
   return prayerSlots(ref.watch(prayerTimesProvider(tomorrow))).first;
 });
 
-class SelectedDateNotifier extends Notifier<DateTime> {
-  @override
-  DateTime build() => ref.watch(todayProvider);
-
-  void select(DateTime date) => state = date;
-}
-
-final selectedDateProvider = NotifierProvider<SelectedDateNotifier, DateTime>(
-  SelectedDateNotifier.new,
+final dayPrayersProvider = Provider.family<List<PrayerSlot>, DateTime>(
+  (ref, day) => prayerSlots(ref.watch(prayerTimesProvider(day))),
 );
-
-final dayTimesProvider = Provider<List<(String, String)>>((ref) {
-  final times = ref.watch(prayerTimesProvider(ref.watch(selectedDateProvider)));
-  final slots = prayerSlots(times);
-  final t = ref.watch(translationProvider);
-
-  return [
-    for (final slot in slots) (t(slot.name), formatTime(slot.time.toLocal())),
-  ];
-});

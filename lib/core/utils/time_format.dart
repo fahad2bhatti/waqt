@@ -1,6 +1,14 @@
+import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 
 final _clock = DateFormat.jm();
+
+/// A date in the app's language.
+String formatDate(BuildContext context, String pattern, DateTime date) =>
+    DateFormat(
+      pattern,
+      Localizations.localeOf(context).languageCode,
+    ).format(date);
 
 String formatTime(DateTime time) => _clock.format(time);
 

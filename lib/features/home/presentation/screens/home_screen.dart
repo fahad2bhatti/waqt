@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 import 'package:waqt/core/config/features.dart';
 import 'package:waqt/app/theme/app_colors.dart';
 import 'package:waqt/app/theme/app_text.dart';
@@ -27,7 +26,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(nowProvider).value ?? DateTime.now();
     final next = ref.watch(nextPrayerProvider);
-    final prayers = ref.watch(todayPrayersProvider);
+    final prayers = ref.watch(prayerEntriesProvider(ref.watch(todayProvider)));
     final city = ref.watch(cityProvider);
     final appCount = ref.watch(blockedAppsProvider).length;
     final log = ref.read(prayerLogProvider.notifier);
@@ -43,7 +42,7 @@ class HomeScreen extends ConsumerWidget {
           children: [
             Text(city.name, style: AppText.body),
             Text(
-              DateFormat('d MMMM y').format(now),
+              formatDate(context, 'd MMMM y', now),
               style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w600,
