@@ -128,8 +128,11 @@ object ReminderScheduler {
             Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        alarmManager.setAlarmClock(
-            AlarmManager.AlarmClockInfo(fireAt, show),
+        AlarmScheduler.setAlarm(
+            context,
+            alarmManager,
+            fireAt,
+            show,
             pendingFor(context, name, azanMillis, logKey, minutes),
         )
         prefs(context).edit().putString("reminder_key_${slotIndex(name)}", logKey).apply()

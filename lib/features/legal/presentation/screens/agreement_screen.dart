@@ -7,7 +7,7 @@ import 'package:waqt/app/theme/app_text.dart';
 import 'package:waqt/core/legal/legal_text.dart';
 import 'package:waqt/core/storage/prefs.dart';
 import 'package:waqt/core/widgets/app_row.dart';
-import 'package:waqt/core/widgets/brand_icon.dart';
+import 'package:waqt/core/widgets/waqt_mark.dart';
 
 /// Shown before anything else until the user accepts the current terms.
 class AgreementScreen extends ConsumerStatefulWidget {
@@ -46,7 +46,7 @@ class _AgreementScreenState extends ConsumerState<AgreementScreen> {
                       spacing: 12,
                       children: [
                         const SizedBox(height: 24),
-                        const Center(child: BrandIcon()),
+                        const Center(child: WaqtMark(width: 108, height: 96)),
                         const SizedBox(height: 4),
                         const Text(
                           'Before you start',

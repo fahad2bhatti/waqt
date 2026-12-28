@@ -8,7 +8,8 @@ import 'package:waqt/features/prayer_times/providers/city_provider.dart';
 import 'package:waqt/features/prayer_times/providers/prayer_times_provider.dart';
 import 'package:waqt/features/settings/providers/adjustments_provider.dart';
 
-const _daysAhead = 30;
+// shortcut: Azans stop if the app stays closed for a year, calculate natively then.
+const _daysAhead = 365;
 bool _askedNotificationPermission = false;
 
 /// Keeps native alarms in sync with the calculated prayer times.

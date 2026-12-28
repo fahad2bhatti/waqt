@@ -28,6 +28,9 @@ class AzanReceiver : BroadcastReceiver() {
             AlarmScheduler.showAzanNotification(context, name, millis)
         }
 
+        // Keeps Azans coming when the app is not opened for weeks.
+        AlarmScheduler.rescheduleFromStorage(context)
+
         // Open the app on the Azan screen (the notification full-screen intent covers the locked case).
         val launchIntent = Intent(context, MainActivity::class.java).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

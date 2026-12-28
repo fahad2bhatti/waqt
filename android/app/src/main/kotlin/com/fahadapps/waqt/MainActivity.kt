@@ -40,6 +40,8 @@ class MainActivity : FlutterActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         launchedForAzan = markAzanLaunch(intent)
         super.onCreate(savedInstanceState)
+        // The Flutter splash starts with the same logo in place, so skip the system fade.
+        if (Build.VERSION.SDK_INT >= 31) splashScreen.setOnExitAnimationListener { it.remove() }
     }
 
     override fun onNewIntent(intent: Intent) {

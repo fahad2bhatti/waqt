@@ -5,7 +5,7 @@ import 'package:waqt/app/theme/app_colors.dart';
 import 'package:waqt/app/theme/app_text.dart';
 import 'package:waqt/core/storage/prefs.dart';
 import 'package:waqt/core/widgets/app_row.dart';
-import 'package:waqt/core/widgets/brand_icon.dart';
+import 'package:waqt/core/widgets/waqt_mark.dart';
 import 'package:waqt/core/native/device_health.dart';
 import 'package:waqt/core/utils/translations.dart';
 import 'package:waqt/features/health_check/providers/health_check_provider.dart';
@@ -121,7 +121,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ],
               ),
               const Spacer(),
-              const Center(child: BrandIcon()),
+              const Center(child: WaqtMark(width: 108, height: 96)),
               const SizedBox(height: 16),
               Text(
                 _translateStepTitle(_step, t),

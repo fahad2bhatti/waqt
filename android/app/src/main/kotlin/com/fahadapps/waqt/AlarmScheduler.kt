@@ -25,7 +25,8 @@ object AlarmScheduler {
     private const val PREFS = "waqt_azan"
     private const val KEY_SLOTS = "slots"
     private const val KEY_PENDING_PRAYED = "pending_prayed"
-    private const val MAX_SLOTS = 200
+    private const val MAX_SLOTS = 200 // older versions armed up to this many
+    private const val ARMED_SLOTS = 50 // the next ones; each Azan arms more from storage
     private const val TEST_REQUEST_CODE = MAX_SLOTS
     private const val GOLD = 0xFFD9B26B // AppColors.gold
 
@@ -49,13 +50,12 @@ object AlarmScheduler {
             Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        alarmManager.setAlarmClock(
-            AlarmManager.AlarmClockInfo(slot.millis, showIntent),
-            pendingFor(context, TEST_REQUEST_CODE, slot),
-        )
+        setAlarm(context, alarmManager, slot.millis, showIntent, pendingFor(context, TEST_REQUEST_CODE, slot))
     }
 
+    /** Clears first: request codes shift as slots pass, and a stale one would ring twice. */
     fun rescheduleFromStorage(context: Context) {
+        cancelAll(context)
         arm(context, load(context))
     }
 
@@ -71,13 +71,25 @@ object AlarmScheduler {
         slots
             .filter { it.millis > now }
             .sortedBy { it.millis }
-            .take(MAX_SLOTS)
+            .take(ARMED_SLOTS)
             .forEachIndexed { index, slot ->
-                alarmManager.setAlarmClock(
-                    AlarmManager.AlarmClockInfo(slot.millis, showIntent),
-                    pendingFor(context, index, slot),
-                )
+                setAlarm(context, alarmManager, slot.millis, showIntent, pendingFor(context, index, slot))
             }
+    }
+
+    /** Without the exact alarm permission setAlarmClock throws, so use one that Android may delay (up to an hour). */
+    fun setAlarm(
+        context: Context,
+        alarmManager: AlarmManager,
+        millis: Long,
+        show: PendingIntent,
+        pending: PendingIntent,
+    ) {
+        if (DeviceHealth.exactAlarmsAllowed(context)) {
+            alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(millis, show), pending)
+        } else {
+            alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, pending)
+        }
     }
 
     private fun cancelAll(context: Context) {

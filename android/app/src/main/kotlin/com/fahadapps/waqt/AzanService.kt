@@ -96,6 +96,7 @@ class AzanService : Service() {
         name == "Fajr" && differentFajr -> R.raw.azan_fajr
         sound == "Madinah" -> R.raw.azan_madinah
         sound == "Al-Aqsa" -> R.raw.azan_aqsa
+        sound == "Short tone" -> R.raw.short_tone
         else -> R.raw.azan_makkah
     }
 

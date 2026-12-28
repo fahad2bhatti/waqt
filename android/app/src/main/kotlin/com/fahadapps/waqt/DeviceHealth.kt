@@ -94,7 +94,7 @@ object DeviceHealth {
         return manager.canUseFullScreenIntent()
     }
 
-    private fun exactAlarmsAllowed(context: Context): Boolean {
+    fun exactAlarmsAllowed(context: Context): Boolean {
         if (Build.VERSION.SDK_INT < 31) return true
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         return alarmManager.canScheduleExactAlarms()
