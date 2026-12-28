@@ -38,6 +38,10 @@ class TranslationService {
     // Tracking & Stats
     'prayer_log': {'en': 'Prayer log', 'ur': 'نماز کا ریکارڈ'},
     'streak_day': {'en': 'day streak', 'ur': 'دن کی اسٹریک'},
+    'streak_line': {
+      'en': 'Days in a row you prayed all five',
+      'ur': 'لگاتار دن جب آپ نے پانچوں نمازیں پڑھیں',
+    },
     'streak_start': {
       'en': 'Log all 5 prayers today to start a streak',
       'ur': 'اسٹریک شروع کرنے کے لیے آج کی پانچوں نمازیں ریکارڈ کریں',
@@ -376,6 +380,7 @@ class TranslationService {
           'آپ کا نماز کا ریکارڈ، سیٹنگز اور بلاک کی گئی ایپس اس ڈیوائس سے ہٹا دی جائیں گی۔ یہ عمل واپس نہیں ہو سکتا۔',
     },
     'delete': {'en': 'Delete', 'ur': 'ڈیلیٹ کریں'},
+    'close': {'en': 'Close', 'ur': 'بند کریں'},
     'cancel': {'en': 'Cancel', 'ur': 'منسوخ کریں'},
     'choose_city': {'en': 'Choose city', 'ur': 'شہر منتخب کریں'},
     'search_city': {'en': 'Search city', 'ur': 'شہر تلاش کریں'},

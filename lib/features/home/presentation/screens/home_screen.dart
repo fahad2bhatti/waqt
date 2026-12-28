@@ -26,7 +26,8 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(nowProvider).value ?? DateTime.now();
     final next = ref.watch(nextPrayerProvider);
-    final prayers = ref.watch(prayerEntriesProvider(ref.watch(todayProvider)));
+    final day = ref.watch(prayerDayProvider);
+    final prayers = ref.watch(prayerEntriesProvider(day));
     final city = ref.watch(cityProvider);
     final appCount = ref.watch(blockedAppsProvider).length;
     final log = ref.read(prayerLogProvider.notifier);
@@ -65,8 +66,15 @@ class HomeScreen extends ConsumerWidget {
           countdown: formatCountdown(next.time.difference(now), t),
         ),
         Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 8,
           children: [
+            // After midnight these are still last evening's prayers.
+            if (day != ref.watch(todayProvider))
+              Text(
+                formatDate(context, 'EEEE d MMMM', day),
+                style: AppText.caption,
+              ),
             for (final prayer in prayers)
               PrayerRow(
                 entry: prayer,

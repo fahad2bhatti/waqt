@@ -28,7 +28,7 @@ class _PrayerLogScreenState extends ConsumerState<PrayerLogScreen> {
   @override
   Widget build(BuildContext context) {
     final t = ref.watch(translationProvider);
-    final today = ref.watch(todayProvider);
+    final today = ref.watch(prayerDayProvider);
     final log = ref.watch(prayerLogProvider);
     final streak = ref.watch(streakProvider);
     final month = DateTime(today.year, today.month - _back);

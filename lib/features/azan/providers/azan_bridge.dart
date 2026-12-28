@@ -139,6 +139,17 @@ class AzanBridge {
     await _channel.invokeMethod('azanRemind', {'minutes': minutes});
   }
 
+  /// Shows Google Play's update dialog if there is a newer version (Android
+  /// only). True when it was shown.
+  static Future<bool> askForUpdate() async {
+    if (AzanScheduler.isIos) return false;
+    try {
+      return await _channel.invokeMethod<bool>('askForUpdate') ?? false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
   /// True while the phone is on the lock screen (Android only).
   static Future<bool> isLocked() async {
     if (AzanScheduler.isIos) return false;

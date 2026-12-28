@@ -4,7 +4,7 @@ import 'package:waqt/features/tracking/providers/prayer_log_provider.dart';
 import 'package:waqt/features/tracking/providers/streak_provider.dart';
 
 final lastSevenDaysProvider = Provider<List<DateTime>>((ref) {
-  final today = ref.watch(todayProvider);
+  final today = ref.watch(prayerDayProvider);
   return [
     for (var i = 6; i >= 0; i--)
       DateTime(today.year, today.month, today.day - i),
@@ -25,7 +25,7 @@ final perPrayerProvider = Provider<List<(String, int, int)>>((ref) {
   final log = ref.watch(prayerLogProvider);
   final start = firstLoggedDay(log);
   final now = ref.watch(nowProvider).value ?? DateTime.now();
-  final today = ref.watch(todayProvider);
+  final today = ref.watch(prayerDayProvider);
   final started = {
     for (final slot in ref.watch(dayPrayersProvider(today)))
       if (!slot.time.isAfter(now)) logKey(today, slot.name),

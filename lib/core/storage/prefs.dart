@@ -11,6 +11,8 @@ abstract final class PrefKeys {
   static const language = 'language';
   static const blockedApps = 'blocked_apps';
   static const prayerLog = 'prayer_log';
+  static const streakShown = 'streak_shown'; // day the sheet last came up
+  static const updateAsked = 'update_asked'; // day Play last offered an update
   static const qaza = 'qaza';
   static const calcMethod = 'calc_method';
   static const asr = 'asr';

@@ -31,7 +31,18 @@ int currentStreak(Set<String> log, DateTime today) {
   return streak;
 }
 
+/// The streak to celebrate when the app opens, or null. Due once on a day that
+/// follows one with all 5 prayers; [lastShown] is the day it last came up.
+int? streakToCelebrate(Set<String> log, DateTime today, String? lastShown) {
+  final yesterday = DateTime(today.year, today.month, today.day - 1);
+  if (lastShown == dayKey(today) ||
+      prayersLoggedOn(log, yesterday) < dailyPrayers.length) {
+    return null;
+  }
+  return currentStreak(log, today);
+}
+
 final streakProvider = Provider<int>(
   (ref) =>
-      currentStreak(ref.watch(prayerLogProvider), ref.watch(todayProvider)),
+      currentStreak(ref.watch(prayerLogProvider), ref.watch(prayerDayProvider)),
 );

@@ -54,3 +54,14 @@ final nextPrayerProvider = Provider<PrayerSlot>((ref) {
 final dayPrayersProvider = Provider.family<List<PrayerSlot>, DateTime>(
   (ref, day) => prayerSlots(ref.watch(prayerTimesProvider(day))),
 );
+
+/// The day whose prayers are being kept at [now]. Isha can be prayed until
+/// Fajr, so this day changes at [fajr] and not at midnight.
+DateTime prayerDayAt(DateTime now, DateTime fajr) =>
+    DateTime(now.year, now.month, now.isBefore(fajr) ? now.day - 1 : now.day);
+
+final prayerDayProvider = Provider<DateTime>((ref) {
+  final now = ref.watch(nowProvider).value ?? DateTime.now();
+  final today = ref.watch(todayProvider);
+  return prayerDayAt(now, ref.watch(dayPrayersProvider(today)).first.time);
+});

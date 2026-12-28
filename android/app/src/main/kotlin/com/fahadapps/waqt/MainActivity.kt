@@ -79,6 +79,7 @@ class MainActivity : FlutterActivity() {
         super.onStop()
         visible = false
         unregisterReceiver(blockerReceiver)
+        PlayUpdate.installDownloaded(this) { !visible }
     }
 
     override fun onDestroy() {
@@ -272,6 +273,8 @@ class MainActivity : FlutterActivity() {
                     sendToAzanService(AzanService.ACTION_PRAYED, AzanService.prayedKey())
                     result.success(null)
                 }
+
+                "askForUpdate" -> PlayUpdate.ask(this) { result.success(it) }
 
                 else -> result.notImplemented()
             }
