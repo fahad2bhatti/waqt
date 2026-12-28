@@ -8,6 +8,7 @@ Developed by **Fahad Apps** · Android only · Status: preparing for Google Play
 
 - **Prayer times** calculated on-device, with 6 calculation methods, Hanafi or Shafi Asr, and per-prayer minute adjustments
 - **Azan alarms** saved a year ahead, so they keep coming when the app is not opened, and set again after a reboot or time zone change
+- **Ramadan and Hijri calendar** with a Sehri alarm, an Iftar reminder and a day adjustment for local moon sighting
 - **Azan screen** that opens over the lock screen, from the background, and after swiping the app from recents
 - **Vibration** that keeps going with the Azan even when the phone is on silent
 - **Reminders** after the Azan if the prayer is not ticked, with "I prayed", "Remind again" and 10/20/30 minute options

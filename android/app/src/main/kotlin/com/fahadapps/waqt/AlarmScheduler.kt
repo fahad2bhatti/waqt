@@ -28,21 +28,40 @@ object AlarmScheduler {
     private const val MAX_SLOTS = 200 // older versions armed up to this many
     private const val ARMED_SLOTS = 50 // the next ones; each Azan arms more from storage
     private const val TEST_REQUEST_CODE = MAX_SLOTS
+    private const val SNOOZE_REQUEST_CODE = MAX_SLOTS + 1
+    private const val RAMADAN_CHANNEL_ID = "ramadan"
     private const val GOLD = 0xFFD9B26B // AppColors.gold
 
     const val CHANNEL_ID = "azan"
+    const val SEHRI = "Sehri"
+    const val IFTAR = "Iftar"
+    const val RAMADAN = "Ramadan"
+    val RAMADAN_ALARMS = setOf(SEHRI, IFTAR, RAMADAN)
+    const val EXTRA_CALENDAR = "open_calendar"
     const val ACTION_AZAN = "com.fahadapps.waqt.AZAN"
     const val ACTION_PRAYED = "com.fahadapps.waqt.PRAYED"
     const val ACTION_DISMISS = "com.fahadapps.waqt.DISMISS"
 
+    @Synchronized
     fun schedule(context: Context, slots: List<AzanSlot>) {
         cancelAll(context)
+        if (slots.none { it.name == SEHRI }) cancel(context, SNOOZE_REQUEST_CODE)
         save(context, slots)
         arm(context, slots)
     }
 
-    fun scheduleTestAlarm(context: Context, seconds: Int) {
-        val slot = AzanSlot("Test", System.currentTimeMillis() + seconds * 1000L)
+    fun scheduleTestAlarm(context: Context, seconds: Int) =
+        armOne(context, TEST_REQUEST_CODE, AzanSlot("Test", System.currentTimeMillis() + seconds * 1000L))
+
+    /** Rings Sehri again, unless the fast would have begun by then. */
+    fun snoozeSehri(context: Context, minutes: Int) {
+        val now = System.currentTimeMillis()
+        val at = now + minutes * 60_000L
+        val fajr = ReminderScheduler.nextSlotMillis(context, now)
+        if (fajr == null || at < fajr) armOne(context, SNOOZE_REQUEST_CODE, AzanSlot(SEHRI, at))
+    }
+
+    private fun armOne(context: Context, requestCode: Int, slot: AzanSlot) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val showIntent = PendingIntent.getActivity(
             context,
@@ -50,10 +69,11 @@ object AlarmScheduler {
             Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
-        setAlarm(context, alarmManager, slot.millis, showIntent, pendingFor(context, TEST_REQUEST_CODE, slot))
+        setAlarm(context, alarmManager, slot.millis, showIntent, pendingFor(context, requestCode, slot))
     }
 
     /** Clears first: request codes shift as slots pass, and a stale one would ring twice. */
+    @Synchronized
     fun rescheduleFromStorage(context: Context) {
         cancelAll(context)
         arm(context, load(context))
@@ -93,19 +113,19 @@ object AlarmScheduler {
     }
 
     private fun cancelAll(context: Context) {
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        for (index in 0 until MAX_SLOTS) {
-            val pending = pendingFor(context, index, AzanSlot("", 0L))
-            alarmManager.cancel(pending)
-            pending.cancel()
-        }
-        val testPending = pendingFor(context, TEST_REQUEST_CODE, AzanSlot("", 0L))
-        alarmManager.cancel(testPending)
-        testPending.cancel()
+        for (index in 0..TEST_REQUEST_CODE) cancel(context, index)
     }
 
+    private fun cancel(context: Context, requestCode: Int) {
+        val pending = pendingFor(context, requestCode, AzanSlot("", 0L))
+        (context.getSystemService(Context.ALARM_SERVICE) as AlarmManager).cancel(pending)
+        pending.cancel()
+    }
+
+    @Synchronized
     fun clear(context: Context) {
         cancelAll(context)
+        cancel(context, SNOOZE_REQUEST_CODE)
         ReminderScheduler.cancelAll(context)
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().apply()
     }
@@ -197,6 +217,56 @@ object AlarmScheduler {
             .addAction(0, "Dismiss", dismiss)
             .build()
         NotificationManagerCompat.from(context).notify(id, notification)
+    }
+
+    /** The Ramadan eve and Iftar reminders, and Sehri when its alarm service could not start. */
+    fun showRamadanNotification(context: Context, name: String) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS)
+            != PackageManager.PERMISSION_GRANTED
+        ) return
+
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (Build.VERSION.SDK_INT >= 26) {
+            manager.createNotificationChannel(
+                NotificationChannel(
+                    RAMADAN_CHANNEL_ID, "Ramadan reminders", NotificationManager.IMPORTANCE_HIGH,
+                ),
+            )
+        }
+        val now = System.currentTimeMillis()
+        val end = ReminderScheduler.nextSlotMillis(context, now)
+        val time = end?.let { SimpleDateFormat("h:mm a", Locale.ENGLISH).format(Date(it)) }
+        val builder = NotificationCompat.Builder(context, RAMADAN_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_waqt)
+            .setColor(GOLD.toInt())
+            .setContentTitle(
+                when (name) {
+                    SEHRI -> "Time for Sehri"
+                    IFTAR -> "Get ready for Iftar"
+                    else -> "Ramadan is about to begin"
+                },
+            )
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setAutoCancel(true)
+            .setContentIntent(
+                PendingIntent.getActivity(
+                    context,
+                    2,
+                    Intent(context, MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                        .putExtra(EXTRA_CALENDAR, true),
+                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+                ),
+            )
+        if (name == RAMADAN) {
+            builder.setContentText("Turn on your Sehri and Iftar alarms")
+        } else if (end != null) {
+            builder.setContentText(if (name == SEHRI) "Sehri ends at $time" else "Iftar at $time")
+                .setTimeoutAfter(end - now)
+        }
+        manager.notify(name.hashCode(), builder.build())
     }
 
     private fun actionIntent(

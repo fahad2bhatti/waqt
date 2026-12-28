@@ -29,7 +29,13 @@ void main() {
     container.dispose();
 
     final millis = [for (final s in slots!) (s! as Map)['millis'] as int];
-    expect(millis.length, inInclusiveRange(364 * 5, 365 * 5));
+    final names = [for (final s in slots!) (s! as Map)['name'] as String];
+    // The Sehri alarm is off, so one reminder comes before Ramadan.
+    expect(names.where((n) => n == 'Ramadan').length, inInclusiveRange(1, 2));
+    expect(names[names.indexOf('Ramadan') - 1], 'Maghrib');
+    expect(names, isNot(contains('Sehri')));
+    names.remove('Ramadan');
+    expect(names.length, inInclusiveRange(364 * 5, 365 * 5));
     expect(millis.first, greaterThan(DateTime.now().millisecondsSinceEpoch));
     expect(millis, orderedEquals([...millis]..sort()));
   });

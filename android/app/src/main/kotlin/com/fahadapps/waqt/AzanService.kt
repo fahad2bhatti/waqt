@@ -12,8 +12,11 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.media.RingtoneManager
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.view.View
 import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
@@ -24,6 +27,8 @@ import java.util.Locale
 class AzanService : Service() {
     private var player: MediaPlayer? = null
     private var focusRequest: AudioFocusRequest? = null
+    private val handler = Handler(Looper.getMainLooper())
+    private val isSehri get() = currentName == AlarmScheduler.SEHRI
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -36,7 +41,11 @@ class AzanService : Service() {
             }
             ACTION_REMIND -> {
                 val minutes = intent.getIntExtra(EXTRA_MINUTES, 10)
-                ReminderScheduler.remindIn(this, currentName, currentMillis, prayedKey(), minutes)
+                if (isSehri) {
+                    AlarmScheduler.snoozeSehri(this, minutes)
+                } else {
+                    ReminderScheduler.remindIn(this, currentName, currentMillis, prayedKey(), minutes)
+                }
                 stopAzan(scheduleReminder = false)
                 return START_NOT_STICKY
             }
@@ -69,7 +78,8 @@ class AzanService : Service() {
         val sound = intent?.getStringExtra(EXTRA_SOUND) ?: "Makkah"
         val differentFajr = intent?.getBooleanExtra(EXTRA_DIFFERENT_FAJR, false) ?: false
 
-        val silent = (getSystemService(Context.AUDIO_SERVICE) as AudioManager).ringerMode !=
+        // Like the phone's own alarm clock, Sehri rings on a silent phone too.
+        val silent = !isSehri && (getSystemService(Context.AUDIO_SERVICE) as AudioManager).ringerMode !=
             AudioManager.RINGER_MODE_NORMAL
         update(if (silent) STATE_SILENT else STATE_PLAYING)
 
@@ -88,8 +98,34 @@ class AzanService : Service() {
             return START_NOT_STICKY
         }
 
-        play(rawFor(sound, currentName, differentFajr))
+        if (isSehri) {
+            vibrate()
+            ringSehri()
+        } else {
+            play(rawFor(sound, currentName, differentFajr))
+        }
         return START_NOT_STICKY
+    }
+
+    private fun ringSehri() {
+        releasePlayer()
+        val attrs = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        val session = AudioManager.AUDIO_SESSION_ID_GENERATE
+        val mp = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            ?.let { MediaPlayer.create(this, it, null, attrs, session) }
+            ?: MediaPlayer.create(this, R.raw.short_tone, attrs, session)
+            ?: return stopAzan()
+        mp.setOnErrorListener { _, _, _ ->
+            stopAzan()
+            true
+        }
+        mp.isLooping = true
+        player = mp
+        mp.start()
+        handler.postDelayed({ stopAzan() }, SEHRI_RING_MS)
     }
 
     private fun rawFor(sound: String, name: String, differentFajr: Boolean): Int = when {
@@ -141,6 +177,7 @@ class AzanService : Service() {
         val time = SimpleDateFormat("h:mm a", Locale.ENGLISH).format(Date(currentMillis))
         val title = "${currentName.uppercase(Locale.ENGLISH)}  $time"
         val text = when {
+            isSehri -> "Time for Sehri"
             silent -> "Phone is silent"
             paused -> "Paused"
             else -> "Azan is playing"
@@ -166,7 +203,13 @@ class AzanService : Service() {
             views.setTextViewText(R.id.azan_text, text)
             views.setOnClickPendingIntent(R.id.azan_prayed, prayed)
         }
-        if (silent) {
+        if (isSehri) {
+            for (views in listOf(small, big)) {
+                views.setTextViewText(R.id.azan_prayed, "Stop")
+                views.setOnClickPendingIntent(R.id.azan_prayed, stop)
+            }
+        }
+        if (silent || isSehri) {
             small.setViewVisibility(R.id.azan_pause, View.GONE)
             big.setViewVisibility(R.id.azan_row, View.GONE)
         } else {
@@ -226,6 +269,7 @@ class AzanService : Service() {
     }
 
     private fun releasePlayer() {
+        handler.removeCallbacksAndMessages(null)
         player?.release()
         player = null
         if (Build.VERSION.SDK_INT >= 26) {
@@ -242,7 +286,7 @@ class AzanService : Service() {
         stopForeground(STOP_FOREGROUND_REMOVE)
         notificationManager().cancel(NOTIFICATION_ID)
         // Azan ended without "I prayed": keep reminding until it is marked.
-        if (scheduleReminder && state != STATE_STOPPED) {
+        if (scheduleReminder && !isSehri && state != STATE_STOPPED) {
             ReminderScheduler.afterAzan(this, currentName, currentMillis, prayedKey())
         }
         update(STATE_STOPPED)
@@ -272,6 +316,7 @@ class AzanService : Service() {
         const val STATE_SILENT = "silent"
         private const val CHANNEL_ID = "azan_playing_v2"
         private const val NOTIFICATION_ID = 4101
+        private const val SEHRI_RING_MS = 10 * 60_000L
 
         var state: String = STATE_STOPPED
             private set

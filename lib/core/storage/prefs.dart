@@ -13,6 +13,11 @@ abstract final class PrefKeys {
   static const prayerLog = 'prayer_log';
   static const calcMethod = 'calc_method';
   static const asr = 'asr';
+  static const sehriOn = 'sehri_on';
+  static const sehriMinutes = 'sehri_minutes';
+  static const iftarOn = 'iftar_on';
+  static const iftarMinutes = 'iftar_minutes';
+  static const hijriAdjust = 'hijri_adjust';
   static const termsAccepted = 'terms_accepted';
 }
 

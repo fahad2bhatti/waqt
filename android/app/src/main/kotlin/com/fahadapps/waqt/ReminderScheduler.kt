@@ -157,12 +157,15 @@ object ReminderScheduler {
         return if (next != null) minOf(end, next) else end
     }
 
-    private fun nextSlotMillis(context: Context, after: Long): Long? {
+    /** The next prayer; the Ramadan alarms are not prayers. */
+    fun nextSlotMillis(context: Context, after: Long): Long? {
         val raw = prefs(context).getString(KEY_SLOTS, null) ?: return null
         return runCatching {
             val array = JSONArray(raw)
             (0 until array.length())
-                .map { array.getJSONObject(it).getLong("millis") }
+                .map { array.getJSONObject(it) }
+                .filter { it.getString("name") !in AlarmScheduler.RAMADAN_ALARMS }
+                .map { it.getLong("millis") }
                 .filter { it > after }
                 .minOrNull()
         }.getOrNull()

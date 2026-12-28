@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:waqt/app/theme/app_colors.dart';
 import 'package:waqt/app/theme/app_text.dart';
+import 'package:waqt/core/utils/time_format.dart';
 import 'package:waqt/core/utils/translations.dart';
 import 'package:waqt/features/azan/providers/azan_bridge.dart';
 import 'package:waqt/features/azan/providers/azan_playback_provider.dart';
+import 'package:waqt/features/prayer_times/providers/prayer_times_provider.dart';
 import 'package:waqt/features/tracking/providers/prayer_log_provider.dart';
 
 class AzanScreen extends ConsumerStatefulWidget {
@@ -69,10 +71,16 @@ class _AzanScreenState extends ConsumerState<AzanScreen> {
     final paused = azan.state == 'paused';
     final silent = azan.state == 'silent';
     final notice = azan.state == 'notice';
-    final time = TimeOfDay.fromDateTime(
-      DateTime.fromMillisecondsSinceEpoch(azan.millis),
-    ).format(context);
-    final status = notice
+    final at = DateTime.fromMillisecondsSinceEpoch(azan.millis);
+    final time = TimeOfDay.fromDateTime(at).format(context);
+    final sehri = azan.name == 'Sehri';
+    final fajr = ref
+        .watch(prayerTimesProvider(DateTime(at.year, at.month, at.day)))
+        .fajr
+        .toLocal();
+    final status = sehri
+        ? t('sehri_ends_at').replaceAll('{time}', formatTime(fajr))
+        : notice
         ? 'Time to pray'
         : silent
         ? 'Your phone is silent'
@@ -100,7 +108,7 @@ class _AzanScreenState extends ConsumerState<AzanScreen> {
                 ),
               ),
               Text(
-                t('prayer_started'),
+                t(sehri ? 'time_for_sehri' : 'prayer_started'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 32,
@@ -118,6 +126,10 @@ class _AzanScreenState extends ConsumerState<AzanScreen> {
               ),
               FilledButton(
                 onPressed: () {
+                  if (sehri) {
+                    AzanBridge.stop();
+                    return;
+                  }
                   if (azan.name != 'Test') {
                     ref.read(prayerLogProvider.notifier).markPrayed([
                       logKey(
@@ -135,9 +147,16 @@ class _AzanScreenState extends ConsumerState<AzanScreen> {
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                child: Text(t('i_prayed')),
+                child: Text(t(sehri ? 'stop_alarm' : 'i_prayed')),
               ),
-              if (silent || notice)
+              if (sehri) ...[
+                // A later ring would come after the fast has begun.
+                if (fajr.difference(DateTime.now()).inMinutes > 10)
+                  OutlinedButton(
+                    onPressed: () => AzanBridge.remind(10),
+                    child: Text(t('snooze_10')),
+                  ),
+              ] else if (silent || notice)
                 OutlinedButton(
                   onPressed: AzanBridge.stop,
                   child: const Text('Dismiss'),
@@ -160,7 +179,7 @@ class _AzanScreenState extends ConsumerState<AzanScreen> {
                     ),
                   ],
                 ),
-              if (!notice)
+              if (!notice && !sehri)
                 _RemindRow(
                   title: t('remind_me_in'),
                   unit: t('min_short'),

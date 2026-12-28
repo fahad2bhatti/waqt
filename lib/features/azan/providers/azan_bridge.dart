@@ -18,6 +18,7 @@ class AzanBridge {
   static void init(
     WidgetRef ref, {
     required VoidCallback onOpen,
+    required VoidCallback onOpenCalendar,
     required bool Function() ready,
   }) {
     final notifier = ref.read(azanPlaybackProvider.notifier);
@@ -28,16 +29,30 @@ class AzanBridge {
       return;
     }
 
+    // Cold start: splash would replace the opened screen, so wait for it.
+    Future<void> untilReady() async {
+      for (var i = 0; i < 50 && !ready(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 100));
+      }
+    }
+
+    // Opened from a Ramadan notification.
+    Future<void> openCalendar() async {
+      if (!(await _channel.invokeMethod<bool>('consumeCalendarLaunch') ??
+          false)) {
+        return;
+      }
+      await untilReady();
+      onOpenCalendar();
+    }
+
     Future<void> open() async {
       final snapshot = await _channel.invokeMethod<Map<Object?, Object?>>(
         'azanState',
       );
       if (snapshot != null) notifier.apply(snapshot);
 
-      // Cold start: splash would replace the Azan screen, so wait for it.
-      for (var i = 0; i < 50 && !ready(); i++) {
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      }
+      await untilReady();
       if (!azanScreenOpen && ref.read(azanPlaybackProvider).active) onOpen();
     }
 
@@ -47,6 +62,8 @@ class AzanBridge {
           notifier.apply(call.arguments as Map<Object?, Object?>);
         case 'onAzanOpen':
           await open();
+        case 'onCalendarOpen':
+          await openCalendar();
       }
     });
 
@@ -54,6 +71,7 @@ class AzanBridge {
       final launched =
           await _channel.invokeMethod<bool>('consumeAzanLaunch') ?? false;
       if (launched) await open();
+      await openCalendar();
     });
   }
 
@@ -70,6 +88,7 @@ class AzanBridge {
     Future<void> open(String? payload) async {
       final parts = (payload ?? '').split('|');
       if (parts.length != 2) return;
+      if (parts[0] == 'Iftar' || parts[0] == 'Ramadan') return;
       notifier.apply({
         'state': 'notice',
         'name': parts[0],

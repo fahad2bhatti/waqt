@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:waqt/app/router/app_router.dart';
 import 'package:waqt/app/theme/app_theme.dart';
+import 'package:waqt/core/storage/prefs.dart';
 import 'package:waqt/features/azan/providers/azan_bridge.dart';
 import 'package:waqt/features/azan/providers/azan_sound_sync_provider.dart';
 import 'package:waqt/features/azan/providers/azan_sync_provider.dart';
@@ -28,6 +29,12 @@ class _WaqtAppState extends ConsumerState<WaqtApp> {
         return path.isNotEmpty && path != '/splash';
       },
       onOpen: () => appRouter.push('/azan'),
+      onOpenCalendar: () {
+        // Not before the terms and setup are done.
+        if (ref.read(prefsProvider).getBool(PrefKeys.onboarded) ?? false) {
+          appRouter.go('/calendar');
+        }
+      },
     );
   }
 

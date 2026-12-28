@@ -74,6 +74,10 @@ class SettingsScreen extends ConsumerWidget {
               value: t('configure'),
               onTap: () => context.push('/alarm-settings'),
             ),
+            AppRow(
+              label: t('ramadan'),
+              onTap: () => context.push('/ramadan-settings'),
+            ),
             if (kPrayerModeEnabled)
               const AppRow(label: 'Prayer window', value: '20 min'),
             AppRow(

@@ -10,6 +10,12 @@ class AzanReceiver : BroadcastReceiver() {
         val name = intent.getStringExtra("name")?.takeIf { it.isNotEmpty() } ?: return
         val millis = intent.getLongExtra("millis", System.currentTimeMillis())
 
+        if (name == AlarmScheduler.IFTAR || name == AlarmScheduler.RAMADAN) {
+            AlarmScheduler.showRamadanNotification(context, name)
+            AlarmScheduler.rescheduleFromStorage(context)
+            return
+        }
+
         // Remember when the last Azan alarm really fired (shown in Health check).
         val prefs = context.getSharedPreferences("waqt_azan", Context.MODE_PRIVATE)
         prefs.edit().putLong("last_fired", System.currentTimeMillis()).apply()
@@ -25,7 +31,11 @@ class AzanReceiver : BroadcastReceiver() {
             ContextCompat.startForegroundService(context, serviceIntent)
         } catch (e: Exception) {
             AzanService.update(AzanService.STATE_STOPPED)
-            AlarmScheduler.showAzanNotification(context, name, millis)
+            if (name == AlarmScheduler.SEHRI) {
+                AlarmScheduler.showRamadanNotification(context, name)
+            } else {
+                AlarmScheduler.showAzanNotification(context, name, millis)
+            }
         }
 
         // Keeps Azans coming when the app is not opened for weeks.

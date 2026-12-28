@@ -89,7 +89,11 @@ class AzanScheduler {
           await _iosZoned(
             id++,
             slot.name,
-            'Time for ${slot.name}',
+            switch (slot.name) {
+              'Iftar' => 'Get ready for Iftar',
+              'Ramadan' => 'Turn on your Sehri and Iftar alarms',
+              _ => 'Time for ${slot.name}',
+            },
             slot.time.millisecondsSinceEpoch,
             slot.name,
           );

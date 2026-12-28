@@ -15,6 +15,7 @@ import androidx.core.content.ContextCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
+import java.util.concurrent.Executors
 
 class MainActivity : FlutterActivity() {
     companion object {
@@ -24,6 +25,10 @@ class MainActivity : FlutterActivity() {
     private lateinit var blockerChannel: MethodChannel
     private var azanChannel: MethodChannel? = null
     private var launchedForAzan = false
+    private var launchedForCalendar = false
+
+    // Setting the alarms is slow enough to drop frames on the main thread.
+    private val alarmThread = Executors.newSingleThreadExecutor()
     private var visible = false
     private var closeAfterAzan = false
     private var pendingNotificationResult: MethodChannel.Result? = null
@@ -39,6 +44,8 @@ class MainActivity : FlutterActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         launchedForAzan = markAzanLaunch(intent)
+        // Not when Android restores the app with its old intent.
+        launchedForCalendar = savedInstanceState == null && isCalendarLaunch(intent)
         super.onCreate(savedInstanceState)
         // The Flutter splash starts with the same logo in place, so skip the system fade.
         if (Build.VERSION.SDK_INT >= 31) splashScreen.setOnExitAnimationListener { it.remove() }
@@ -47,7 +54,15 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (markAzanLaunch(intent)) azanChannel?.invokeMethod("onAzanOpen", null)
+        if (isCalendarLaunch(intent)) {
+            launchedForCalendar = true
+            azanChannel?.invokeMethod("onCalendarOpen", null)
+        }
     }
+
+    private fun isCalendarLaunch(intent: Intent?) =
+        intent?.getBooleanExtra(AlarmScheduler.EXTRA_CALENDAR, false) == true &&
+            intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY == 0
 
     override fun onStart() {
         super.onStart()
@@ -69,6 +84,7 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         AzanService.stateListener = null
         azanChannel = null
+        alarmThread.shutdown()
         super.onDestroy()
     }
 
@@ -152,8 +168,10 @@ class MainActivity : FlutterActivity() {
                     val slots = raw.map {
                         AzanSlot(it["name"] as String, (it["millis"] as Number).toLong())
                     }
-                    AlarmScheduler.schedule(this, slots)
-                    result.success(null)
+                    alarmThread.execute {
+                        AlarmScheduler.schedule(applicationContext, slots)
+                        runOnUiThread { result.success(null) }
+                    }
                 }
 
                 "scheduleTest" -> {
@@ -172,8 +190,10 @@ class MainActivity : FlutterActivity() {
                 }
 
                 "cancelAll" -> {
-                    AlarmScheduler.clear(this)
-                    result.success(null)
+                    alarmThread.execute {
+                        AlarmScheduler.clear(applicationContext)
+                        runOnUiThread { result.success(null) }
+                    }
                 }
 
                 "stopBlocker" -> {
@@ -195,6 +215,11 @@ class MainActivity : FlutterActivity() {
                     val open = launchedForAzan && AzanService.isActive()
                     launchedForAzan = false
                     result.success(open)
+                }
+
+                "consumeCalendarLaunch" -> {
+                    result.success(launchedForCalendar)
+                    launchedForCalendar = false
                 }
 
                 "azanScreenClosed" -> {

@@ -37,9 +37,9 @@ class _AppShellState extends ConsumerState<AppShell> {
             label: t('nav_times'),
           ),
           NavigationDestination(
-            icon: const Icon(Icons.shield_outlined),
-            selectedIcon: const Icon(Icons.shield),
-            label: t('nav_mode'),
+            icon: const Icon(Icons.calendar_month_outlined),
+            selectedIcon: const Icon(Icons.calendar_month),
+            label: t('nav_calendar'),
           ),
           NavigationDestination(
             icon: const Icon(Icons.bar_chart_outlined),

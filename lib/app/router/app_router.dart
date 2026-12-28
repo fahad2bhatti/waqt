@@ -15,6 +15,8 @@ import 'package:waqt/features/prayer_mode/presentation/screens/prayer_mode_scree
 import 'package:waqt/features/prayer_times/presentation/screens/city_search_screen.dart';
 import 'package:waqt/features/prayer_times/presentation/screens/times_screen.dart';
 import 'package:waqt/features/qibla/presentation/screens/qibla_screen.dart';
+import 'package:waqt/features/ramadan/presentation/screens/calendar_screen.dart';
+import 'package:waqt/features/ramadan/presentation/screens/ramadan_settings_screen.dart';
 import 'package:waqt/features/settings/presentation/screens/about_screen.dart';
 import 'package:waqt/features/settings/presentation/screens/adjustments_screen.dart';
 import 'package:waqt/features/settings/presentation/screens/calculation_screen.dart';
@@ -48,6 +50,11 @@ final appRouter = GoRouter(
     ),
     GoRoute(path: '/azan-help', builder: (_, _) => const AzanHelpScreen()),
     GoRoute(path: '/qibla', builder: (_, _) => const QiblaScreen()),
+    GoRoute(path: '/mode', builder: (_, _) => const PrayerModeScreen()),
+    GoRoute(
+      path: '/ramadan-settings',
+      builder: (_, _) => const RamadanSettingsScreen(),
+    ),
     GoRoute(path: '/apps', builder: (_, _) => const AppPickerScreen()),
     GoRoute(
       path: '/overlay-preview',
@@ -82,7 +89,10 @@ final appRouter = GoRouter(
         ),
         StatefulShellBranch(
           routes: [
-            GoRoute(path: '/mode', builder: (_, _) => const PrayerModeScreen()),
+            GoRoute(
+              path: '/calendar',
+              builder: (_, _) => const CalendarScreen(),
+            ),
           ],
         ),
         StatefulShellBranch(
